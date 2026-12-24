@@ -57,10 +57,10 @@ function masukGame(cara) { // cara: solo, bot, lan, buat, gabung
 }
 let calon = null; const rekor = () => { try { return JSON.parse(store.get('best', 'null')) || undefined; } catch { return undefined; } }, simpanRekor = (r) => r.rec && store.set('best', JSON.stringify(r.best));
 function mulaiMain(n) {
-  mode = 'main'; bayar = ''; document.body.classList.remove('menu'); $('menu').hidden = true; $('hud').hidden = false; document.activeElement?.blur(); attach(n); $('bShare').hidden = !jalurNet; snd.setMood('main'); keluarT = 0;
+  mode = 'main'; bayar = ''; document.body.classList.remove('menu'); $('menu').hidden = true; $('hud').hidden = false; document.activeElement?.blur(); attach(n); $('bShare').hidden = !jalurNet; keluarT = 0;
   const d = pilih === 'duel'; setTimeout(() => ui.splash(d ? 'Duel desa' : 'Triwulan 1', d ? 'Layani desamu, usili desa lawan' : touch ? 'Geser jempol kiri untuk jalan' : 'WASD untuk jalan, Spasi untuk aksi'), 250); if (touch) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
 }
-function toMenu() { mode = 'menu'; jalurNet = ''; roomCode = ''; document.body.classList.add('menu'); document.body.classList.remove('demo', 'rusuh', 'duel'); $('menu').hidden = false; $('hud').hidden = true; $('lost').hidden = true; $('share').hidden = true; snd.setMood('menu'); attach(new LocalNet({ minCrew: 0, botExtra: 9, botWeight: 1 })); drawForm(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+function toMenu() { mode = 'menu'; jalurNet = ''; roomCode = ''; document.body.classList.add('menu'); document.body.classList.remove('demo', 'rusuh', 'duel'); $('menu').hidden = false; $('hud').hidden = true; $('lost').hidden = true; $('share').hidden = true; snd.setHeat(0); attach(new LocalNet({ minCrew: 0, botExtra: 9, botWeight: 1 })); drawForm(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 let keluarT = 0; function keluar() { const r = st.s.me?.[1] === 'tamat', t = performance.now(); if (!r && t - keluarT > 4000) { keluarT = t; ui.toast('Pencet sekali lagi untuk keluar. Poin kostum baru dihitung kalau permainan selesai.', 'bad'); return; } toMenu(); }
 
 // ---------- menu ----------
@@ -248,6 +248,7 @@ function frame(ms) {
   // keadaan untuk dunia
   const held = new Set(me?.items || []), want = new Set(), needy = new Set(); s.vi.forEach((x, i) => { if (x && x[4].length) { needy.add(i); if ((!s.me[7] || x[7] === st.me) && x[4].some((n) => held.has(n[1]))) want.add(i); } });
   if (mode === 'main' && !LAYAR) guide(dt, me, s, T, v); else act.arrow.visible = false; world.update(dt, { want, depWant: mode === 'main' && gd?.k === 'd' ? DEPOTS.indexOf(gd.D) : -1, es: s.es });
+  if (mode === 'main') snd.setLokasi(me ? me.x : 0, me ? me.z : 0, rain); else snd.setLokasi(null);
   if (mode === 'main' && me) U.me.value.set(me.x, 0, me.z); else U.me.value.set(9999, 0, 9999); world.ghost(mode === 'main' ? me : null); act.halo.visible = !!me && mode === 'main' && me.st !== 1; if (me) { act.halo.position.set(me.x, 0.12, me.z); act.halo.scale.setScalar(me.st === 2 ? 2.4 : 1); }
   act.render(dt, { ...v, me: mode === 'main' ? st.me : 0, dust: s.du || [], wt: s.wt || [], stages: world.stages, needy, bridges: st.env.bridges, rain, reg: s.me[8] }, cp); world.wil.render(dt, s, v, { time: T, me, id: st.me, act, layar: LAYAR, cols: COLS, debu: DUSTC, air: WATER, warna: (id) => COLS[st.roster.get(id)?.color ?? 8], goyang: (n) => { if (mode === 'main') shake = Math.max(shake, n); } }); if (mode !== 'main') for (const n of act.names.values()) n.s.visible = LAYAR; else for (const n of act.names.values()) n.s.visible = true;
   if (mode === 'main') {

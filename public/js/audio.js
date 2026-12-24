@@ -1,16 +1,19 @@
 // Semua suara dibuat langsung oleh kode, tanpa file audio.
-let A = null, out, mus, sfxB, muted = false, step = 0, nextT = 0, iv, heat = 0, mood = 'main', nb;
+import * as sua from './suasana.js';
+let A = null, out, sfxB, muted = false, heat = 0, nb;
 try { muted = localStorage.getItem('ring.mute') === '1'; } catch {}
 export const isMuted = () => muted;
 export function unlock() {
-  if (A) { if (A.state === 'suspended') A.resume().catch(() => {}); return; }
+  if (A) { if (A.state !== 'running') A.resume().catch(() => {}); return; }
   const K = window.AudioContext || window.webkitAudioContext; if (!K) return; A = new K();
-  out = A.createGain(); out.gain.value = muted ? 0 : 0.9; const c = A.createDynamicsCompressor(); out.connect(c); c.connect(A.destination); mus = A.createGain(); mus.gain.value = 0.3; mus.connect(out); sfxB = A.createGain(); sfxB.gain.value = 0.7; sfxB.connect(out);
+  out = A.createGain(); out.gain.value = muted ? 0 : 0.9; const c = A.createDynamicsCompressor(); out.connect(c); c.connect(A.destination); sfxB = A.createGain(); sfxB.gain.value = 0.7; sfxB.connect(out);
   nb = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  nextT = A.currentTime + 0.1; iv = setInterval(sched, 60);
+  sua.pasang(A, out); setInterval(() => { if (A.state === 'running' && !muted) sua.tick(heat, document.hidden ? 1.5 : 0.18); }, 60);
+  // di HP, suara berhenti saat aplikasi ditinggal
+  if (matchMedia('(pointer:coarse)').matches) document.addEventListener('visibilitychange', () => { (document.hidden ? A.suspend() : A.resume()).catch(() => {}); });
 }
 export function toggle() { muted = !muted; try { localStorage.setItem('ring.mute', muted ? '1' : '0'); } catch {} if (A) out.gain.setTargetAtTime(muted ? 0 : 0.9, A.currentTime, 0.05); return muted; }
-export const setHeat = (h) => (heat = h); export const setMood = (m) => (mood = m);
+export const setHeat = (h) => (heat = h), setLokasi = sua.setLokasi;
 
 function tone(f, d, { type = 'triangle', v = 0.3, to, at = 0, bus = sfxB, a = 0.004 } = {}) { if (!A) return; const t = (at > 1e-3 && at > A.currentTime ? at : A.currentTime + at), o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.02); }
 function hiss(d, { f = 1200, to, q = 0.8, v = 0.3, at = 0, type = 'bandpass', bus = sfxB } = {}) { if (!A) return; const t = (at > 1e-3 && at > A.currentTime ? at : A.currentTime + at), s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = nb; s.loop = true; b.type = type; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(b); b.connect(g); g.connect(bus); s.start(t, Math.random()); s.stop(t + d + 0.02); }
@@ -32,17 +35,3 @@ const S = {
 };
 const lastP = {};
 export function sfx(n, arg) { if (!A || muted) return; const t = A.currentTime; if (t - (lastP[n] || -1) < 0.045) return; lastP[n] = t; S[n]?.(arg); }
-
-// Musik: kelentang kayu pentatonik + ketukan kendang, makin panas makin rapat
-const SC = [0, 2, 4, 7, 9, 12, 14, 16], CH = [[0, 0], [-5, 0], [-3, 0], [-7, 0]]; let mel = [];
-const nf = (n) => 261.63 * Math.pow(2, n / 12);
-function sched() {
-  if (!A || A.state !== 'running') return; const bpm = (mood === 'main' ? 112 : 92) + heat * 24, d = 60 / bpm / 4; if (nextT < A.currentTime - 0.3) nextT = A.currentTime + 0.05;
-  while (nextT < A.currentTime + 0.18) {
-    const s = step % 16, bar = (step >> 4) % 8, t = nextT + (s % 2 ? d * 0.16 : 0), root = CH[(step >> 4) % 4][0]; if (step % 64 === 0) mel = Array.from({ length: 16 }, () => (Math.random() < 0.52 ? (Math.random() * 6) | 0 : -1));
-    const m = mel[(s + (bar % 2 ? 4 : 0)) % 16]; if (m >= 0 && (s % 2 === 0 || heat > 0.45)) { tone(nf(SC[m] + (bar > 5 ? 12 : 0)), 0.28, { type: 'sine', v: 0.32, at: t, bus: mus }); tone(nf(SC[m] + 24), 0.06, { type: 'sine', v: 0.1, at: t, bus: mus }); }
-    if (s % 4 === 0 || (s === 10 && mood === 'main')) tone(nf(root - 24), 0.22, { type: 'triangle', v: 0.6, at: t, bus: mus });
-    if (mood === 'main') { if (s === 0 || s === 6 || s === 8) tone(130, 0.14, { type: 'sine', v: 0.7, to: 62, at: t, bus: mus }); if (s === 4 || s === 12 || (heat > 0.5 && s === 15)) { tone(330, 0.07, { type: 'sine', v: 0.35, to: 240, at: t, bus: mus }); hiss(0.06, { f: 2100, v: 0.25, at: t, bus: mus }); } if (s % 2 === 0 || heat > 0.65) hiss(0.03, { f: 7500, v: 0.09, at: t, type: 'highpass', bus: mus }); }
-    nextT += d; step++;
-  }
-}
