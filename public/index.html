@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Ring Satu</title>
+<meta name="claude:search" content="Ring Satu, game 3D kerja sama bertema Community Development di sekitar tambang. Pemain mengantar bantuan ke desa, menghindari dump truck, menggiring sapi, dan bermusyawarah. Gaya low-poly bergaris tinta ala manga, mirip Overcooked dengan peta terbuka. Mode sendiri, co-op, dan duel, dengan enam wilayah, bencana alam, dan 350 kostum.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2c230">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="menu">
+<canvas id="c" aria-label="Dunia game"></canvas>
+<div id="marks" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="top">
+    <div id="tw"><b id="twn">Triwulan 1</b><span id="twt">80</span></div>
+    <div id="trust"><div class="tl"><span id="trl">Kepercayaan warga</span><b id="trv">75</b></div><div class="bar"><i id="trb"></i></div></div>
+    <div id="btns"><button id="bShare" aria-label="Ajak teman" title="Ajak teman"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg></button><button id="bSound" aria-label="Suara" title="Suara (M)"></button><button id="bExit" aria-label="Keluar ke menu" title="Keluar ke menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  </div>
+  <div id="chips"></div>
+  <div id="hint"></div>
+  <div id="evs"></div>
+  <div id="board"></div>
+  <canvas id="mini" width="260" height="260" aria-hidden="true"></canvas>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="splash" aria-live="assertive"></div>
+  <div id="emo"><button id="bEmo" aria-label="Pesan cepat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button><div id="emoL" hidden></div></div>
+  <div id="halte" hidden></div>
+  <div id="pad"><div id="stick"><i></i></div></div>
+  <div id="dtoko" hidden><div id="dket"></div><div id="dlist"></div></div>
+  <div id="acts"><button id="bToko" hidden><span>Toko</span></button><button id="bDash"><span>Ngebut</span><small>Shift</small></button><button id="bAct"><span id="actL">Teriak</span><small>Spasi</small></button></div>
+</div>
+<section id="ask" class="paper" hidden></section>
+<section id="report" class="paper" hidden></section>
+<section id="menu">
+  <div id="title"><h1>Ring <br>Satu</h1><p>Antar bantuan ke desa sekitar tambang sebelum warga kehabisan sabar. Main sendiri, kompak satu tim, atau saling usil.</p></div>
+  <form id="form" class="paper" autocomplete="off">
+    <div id="aku"><button type="button" id="bLemari"><canvas id="akuPv" width="112" height="112" aria-hidden="true"></canvas><span><b>Lemari kostum</b><i id="akuPoin">150 poin</i></span></button><button type="button" id="bAkun">Masuk akun</button></div>
+    <label for="nama">Nama kamu</label><input id="nama" maxlength="16" placeholder="Contoh: Budi Humas" enterkeyhint="go">
+    <span class="lb">Warna rompi</span><div id="cols" role="radiogroup" aria-label="Warna rompi"></div>
+    <span class="lb">Mode</span><div id="modes" class="seg" role="radiogroup" aria-label="Mode"><button type="button" data-m="solo">Sendiri</button><button type="button" data-m="coop">Co-op</button><button type="button" data-m="duel">Duel</button></div>
+    <p id="mket"></p>
+    <div id="jalurW" hidden><span class="lb">Main lewat</span><div id="jalur" class="seg" role="radiogroup" aria-label="Main lewat"><button type="button" data-j="lan">WiFi ini</button><button type="button" data-j="net">Internet</button></div></div>
+    <button id="go" class="big" type="submit">Mulai main</button>
+    <div id="roomW" hidden><label for="room">Kode room dari teman</label><div class="rw"><input id="room" maxlength="8" placeholder="ABCD" autocapitalize="characters"><button type="button" class="big alt" id="bMasuk">Masuk room</button></div></div>
+    <button id="bBot" class="big alt" type="button" hidden>Latihan lawan bot</button>
+    <p id="srv" role="status"></p>
+  </form>
+  <ol id="how"><li><i data-i="buku"></i><b>Ambil</b>Jalan ke depo, barang langsung terbawa.</li><li><i data-i="tamu"></i><b>Antar</b>Bawa ke desa yang minta barang itu.</li><li><i data-i="rembuk"></i><b>Jaga</b>Kepercayaan habis berarti didemo warga.</li></ol>
+</section>
+<section id="toko" class="paper" hidden aria-label="Lemari kostum">
+  <header><h2>Lemari kostum</h2><b id="tkPoin"></b><button id="tkTutup" type="button">Tutup</button></header>
+  <div id="tkKiri"><canvas id="tkPv" width="560" height="640" aria-label="Pratinjau, geser untuk memutar"></canvas><h3 id="tkNama"></h3><button id="tkAksi" class="big" type="button">Pakai</button><p id="tkPesan" role="status"></p></div>
+  <div id="tkKanan"><div id="tkKat" role="tablist" aria-label="Kategori"></div><div id="tkIsi"></div></div>
+  <p id="tkSimpan"></p>
+</section>
+<section id="akun" class="paper" hidden></section>
+<section id="share" class="paper" hidden></section>
+<div id="lost" hidden>Koneksi putus. Menyambung lagi...</div>
+<noscript>Game ini butuh JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

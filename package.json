@@ -1,0 +1,23 @@
+{
+  "name": "ring-satu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RING SATU: game 3D multiplayer tentang kerja Community Development di sekitar tambang",
+  "scripts": {
+    "start": "node server/server.js",
+    "vendor": "node tools/vendor.mjs",
+    "test": "node test/sim.test.mjs",
+    "test:load": "node test/load.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/work-sans": "^5.3.1",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  }
+}
