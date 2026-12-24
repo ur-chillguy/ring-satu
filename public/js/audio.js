@@ -1,5 +1,6 @@
 // Semua suara dibuat langsung oleh kode, tanpa file audio.
 import * as sua from './suasana.js';
+import * as dkt from './dekat.js';
 let A = null, out, sfxB, muted = false, heat = 0, nb;
 try { muted = localStorage.getItem('ring.mute') === '1'; } catch {}
 export const isMuted = () => muted;
@@ -8,12 +9,13 @@ export function unlock() {
   const K = window.AudioContext || window.webkitAudioContext; if (!K) return; A = new K();
   out = A.createGain(); out.gain.value = muted ? 0 : 0.9; const c = A.createDynamicsCompressor(); out.connect(c); c.connect(A.destination); sfxB = A.createGain(); sfxB.gain.value = 0.7; sfxB.connect(out);
   nb = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  sua.pasang(A, out); setInterval(() => { if (A.state === 'running' && !muted) sua.tick(heat, document.hidden ? 1.5 : 0.18); }, 60);
+  sua.pasang(A, out); dkt.pasang(A, out, sua.sampel); setInterval(() => { if (A.state !== 'running' || muted) return; sua.tick(heat, document.hidden ? 1.5 : 0.18); sua.redam(dkt.tick(!document.hidden)); }, 60);
   // di HP, suara berhenti saat aplikasi ditinggal
   if (matchMedia('(pointer:coarse)').matches) document.addEventListener('visibilitychange', () => { (document.hidden ? A.suspend() : A.resume()).catch(() => {}); });
 }
 export function toggle() { muted = !muted; try { localStorage.setItem('ring.mute', muted ? '1' : '0'); } catch {} if (A) out.gain.setTargetAtTime(muted ? 0 : 0.9, A.currentTime, 0.05); return muted; }
-export const setHeat = (h) => (heat = h), setLokasi = sua.setLokasi;
+export const setHeat = (h) => (heat = h), setLokasi = sua.setLokasi, setDunia = dkt.setDunia, suaraDesa = dkt.suaraDesa;
+export const di = (...a) => { if (A && !muted) dkt.di(...a); };
 
 function tone(f, d, { type = 'triangle', v = 0.3, to, at = 0, bus = sfxB, a = 0.004 } = {}) { if (!A) return; const t = (at > 1e-3 && at > A.currentTime ? at : A.currentTime + at), o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.02); }
 function hiss(d, { f = 1200, to, q = 0.8, v = 0.3, at = 0, type = 'bandpass', bus = sfxB } = {}) { if (!A) return; const t = (at > 1e-3 && at > A.currentTime ? at : A.currentTime + at), s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = nb; s.loop = true; b.type = type; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(b); b.connect(g); g.connect(bus); s.start(t, Math.random()); s.stop(t + d + 0.02); }

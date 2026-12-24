@@ -48,7 +48,7 @@ const SESEKALI = [
   ['tambang', 13, 26, 0.13, 'mundur', 0.03, 'tengah'], ['tambang', 7, 16, 0.2, 'besi', 0.25, 'tengah'], ['kebun', 4, 10, 0.3, 'cuit', 0.2, ''], ['kebun', 26, 55, 0.32, 'ayam', 0.08, ''],
 ];
 
-let A = null, mus, amb, S = {}, L = {}, step = 0, nextT = 0, tema = 'menu', mau = 'menu', mauT = 0, loc = {}, pos = null, jadwalS = [], cekT = 0, embus = 0.5;
+const S = {}; let A = null, mus, amb, L = {}, step = 0, nextT = 0, tema = 'menu', mau = 'menu', mauT = 0, loc = {}, pos = null, jadwalS = [], cekT = 0, embus = 0.5;
 export function pasang(ctx, keluaran) {
   A = ctx; mus = A.createGain(); mus.gain.value = 0.34; mus.connect(keluaran); amb = A.createGain(); amb.gain.value = 0.62; amb.connect(keluaran);
   const n = A.createBuffer(1, SR * 5, SR), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = der(); const src = A.createBufferSource(); src.buffer = n; src.loop = true; src.start();
@@ -84,4 +84,7 @@ export function tick(heat, jauh = 0.18) {
     const K = TEMA[tema], d = 60 / (K.bpm + heat * 22) / 4; K.main(bunyi, s, (step >> 4) % 8, nextT + (s % 2 ? d * (K.ayun || 0) : 0), heat); nextT += d; step++;
   }
 }
+// musik mengalah sebentar saat ada kejadian besar di dekat pemain
+export const redam = (q) => mus.gain.setTargetAtTime(0.34 * (1 - 0.55 * q), A.currentTime, 0.4);
+export const sampel = S;
 export const keadaan = () => ({ tema, mau, loc, sampel: Object.keys(S).length });
